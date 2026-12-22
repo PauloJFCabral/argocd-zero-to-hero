@@ -9,6 +9,8 @@ data:
       id   serial PRIMARY KEY,
       name text NOT NULL
     );
+  002-level.sql: |
+      ALTER TABLE students ADD COLUMN IF NOT EXISTS level text NOT NULL DEFAULT 'zero';
 ---
 apiVersion: batch/v1
 kind: Job
