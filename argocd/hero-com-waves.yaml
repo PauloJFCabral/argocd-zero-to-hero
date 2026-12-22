@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hero-com-waves
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/PauloJFCabral/argocd-zero-to-hero.git
+    targetRevision: main
+    path: sync-waves/com-waves
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hero-com-waves
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true          # apaga o que saiu do Git só no fim do sync
+      - ApplyOutOfSyncOnly=true # aplica só o que mudou; os hooks correm sempre

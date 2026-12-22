@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hero-sem-waves
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/PauloJFCabral/argocd-zero-to-hero.git
+    targetRevision: main
+    path: sync-waves/sem-waves
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hero-sem-waves
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

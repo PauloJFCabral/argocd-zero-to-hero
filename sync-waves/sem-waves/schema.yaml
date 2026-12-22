@@ -1,0 +1,43 @@
+# O SQL volta a correr em cada sync (com-waves), por isso tem de ser idempotente (IF NOT EXISTS)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: schema
+data:
+  001-students.sql: |
+    CREATE TABLE IF NOT EXISTS students (
+      id   serial PRIMARY KEY,
+      name text NOT NULL
+    );
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: schema-setup
+spec:
+  # Uma só tentativa, para o erro de ordem ficar à vista
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: schema
+          image: postgres:16-alpine
+          command: [sh, -ec]
+          args:
+            - for f in /schema/*.sql; do echo "== $f"; psql -v ON_ERROR_STOP=1 --single-transaction -f "$f"; done
+          env:
+            - {name: PGHOST, value: postgres}
+            - {name: PGUSER, value: postgres}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: schema
+              mountPath: /schema
+      volumes:
+        - name: schema
+          configMap:
+            name: schema

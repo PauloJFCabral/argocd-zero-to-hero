@@ -1,0 +1,29 @@
+# PostSync: só corre depois de todas as waves ficarem Healthy
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: smoke-test
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: smoke-test
+          image: postgres:16-alpine
+          command: [sh, -ec]
+          args:
+            - |
+              psql -v ON_ERROR_STOP=1 -c '\d students' -c 'SELECT count(*) FROM students'
+              wget -qO- http://argocd-hero | grep 'Level:'
+          env:
+            - {name: PGHOST, value: postgres}
+            - {name: PGUSER, value: postgres}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: POSTGRES_PASSWORD

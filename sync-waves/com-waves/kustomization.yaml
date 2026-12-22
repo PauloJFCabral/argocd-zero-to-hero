@@ -1,0 +1,38 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../sem-waves
+  - smoke-test.yaml
+patches:
+  # Wave 0 é o valor por omissão: o Postgres não precisa de anotação
+  # Wave 1: o schema espera que o Postgres fique Healthy
+  - target:
+      kind: Job
+      name: schema-setup
+    patch: |-
+      apiVersion: batch/v1
+      kind: Job
+      metadata:
+        name: schema-setup
+        annotations:
+          argocd.argoproj.io/sync-wave: "1"
+          # Hook: volta a correr em cada sync, porque um Job normal não se pode alterar
+          argocd.argoproj.io/hook: Sync
+          argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+  # Wave 2: a app (Deployment, Service e Ingress) espera pelo schema
+  - target:
+      name: argocd-hero
+    patch: |-
+      apiVersion: v1
+      kind: any
+      metadata:
+        name: argocd-hero
+        annotations:
+          argocd.argoproj.io/sync-wave: "2"
+  - target:
+      kind: Ingress
+      name: argocd-hero
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: com-waves.localhost
