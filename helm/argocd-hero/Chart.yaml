@@ -1,0 +1,5 @@
+apiVersion: v2
+name: argocd-hero
+description: Demo app for the ArgoCD Zero to Hero course
+type: application
+version: 0.1.0

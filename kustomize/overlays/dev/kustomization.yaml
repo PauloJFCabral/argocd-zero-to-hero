@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/paulojfcabral/argocd-hero
+    newTag: v1
+replicas:
+  - name: argocd-hero
+    count: 1
+patches:
+  - target:
+      kind: Ingress
+      name: argocd-hero
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: kustomize-dev.localhost
