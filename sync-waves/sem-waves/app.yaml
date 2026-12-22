@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: argocd-hero
-          image: pjfcabral/argocd-hero:v1
+          image: pjfcabral/argocd-hero:v2
           ports:
             - name: http
               containerPort: 8080
