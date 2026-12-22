@@ -4,8 +4,8 @@ App de demonstração do curso. É uma página web com duas versões:
 
 | Versão | Nível | Imagem |
 |---|---|---|
-| v1 | Zero: o polvo estagiário | `ghcr.io/paulojfcabral/argocd-hero:v1` |
-| v2 | Hero: o polvo super-herói | `ghcr.io/paulojfcabral/argocd-hero:v2` |
+| v1 | Zero: o polvo estagiário | `pjfcabral/argocd-hero:v1` |
+| v2 | Hero: o polvo super-herói | `pjfcabral/argocd-hero:v2` |
 
 O repo começa todo em **v1**. O upgrade para v2 é um commit que muda uma linha.
 
@@ -104,4 +104,13 @@ kubectl delete namespace manual
 
 ## Publicar as imagens (só o dono do repo)
 
-O workflow `images` publica v1 e v2 no GHCR quando há alterações em `app/` na branch `main`. Depois da primeira publicação, torna o package público no GitHub: **Packages > argocd-hero > Package settings > Change visibility**.
+As imagens estão no Docker Hub, em `pjfcabral/argocd-hero`. Depois de alterares `app/`, publica-as à mão:
+
+```sh
+docker login
+docker buildx create --name hero --driver docker-container   # só na primeira vez
+for v in v1 v2; do
+  docker buildx build --builder hero --platform linux/amd64,linux/arm64 \
+    --build-arg VERSION=$v -t pjfcabral/argocd-hero:$v --push app
+done
+```

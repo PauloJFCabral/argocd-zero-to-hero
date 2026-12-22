@@ -1,6 +1,6 @@
 replicaCount: 1
 image:
-  repository: ghcr.io/paulojfcabral/argocd-hero
+  repository: pjfcabral/argocd-hero
   tag: v1
 ingress:
   className: traefik

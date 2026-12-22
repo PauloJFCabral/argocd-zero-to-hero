@@ -3,7 +3,7 @@ kind: Kustomization
 resources:
   - ../../base
 images:
-  - name: ghcr.io/paulojfcabral/argocd-hero
+  - name: pjfcabral/argocd-hero
     newTag: v1
 replicas:
   - name: argocd-hero
